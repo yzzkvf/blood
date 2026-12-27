@@ -406,8 +406,8 @@ In a string, `$name` inserts a variable and `${expr}` any expression (its type n
 
 `str` is UTF-8 text. Build one in place with `push`, `push_u64`, `push_i64` and format literals
 `"hi $name (${n + 1})"`; raw strings (`r"..."`, `r#"..."#`) are verbatim with no escapes or interpolation, and `"""` block strings require a newline after the opener, strip the closing line's indentation, and still interpolate. There is no `+` on strings and no `$` interpolation in a byte literal
-(`$` is a literal byte). Single-quoted character literals (`'\n'`, `','`, `'"'`, `'0'`, `'\0'`, `'\''`) are ASCII code points typed by their
-slot like any integer (`let c: u8 = ','`, `let w: u32 = 'a'`; values above 127 are rejected); there is no `b'x'`. With no slot
+(`$` is a literal byte). Single-quoted character literals (`'\n'`, `','`, `'é'`, `'€'`, `'😀'`) are Unicode scalar values typed by their
+slot (`let c: u8 = ','`, `let w: u32 = 'é'`; `u8` accepts only ASCII `0..=127`, `u16`/`u32`/`u64` take any fitting code point); no `b'x'`. With no slot
 (`'a'.to_u64()`, `('?' - ' ').to_u64()`) a literal is `untyped_literal`: bind it first
 (`let gap: u8 = '?' - ' '`).
 
