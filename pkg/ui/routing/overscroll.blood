@@ -327,6 +327,7 @@ priv fn stretch_catch_axis(mut e: ui.engine.Ephemera, id: ui.Id, span: f32, hori
     let p = stretch_pair_axis(e, id, horizontal)
     if !p.is_active() { return false }
     let span_px = span * e.pixel_scale
+    if !is_pos_finite(span_px) { return false }
     let (top, _) = if p.top.is_active() { p.top.pull_distance(0.0, span_px, t_ns) } else { (p.top, 0.0f32) }
     let (bottom, _) = if p.bottom.is_active() { p.bottom.pull_distance(0.0, span_px, t_ns) } else { (p.bottom, 0.0f32) }
     stretch_set_axis(mut e, id, StretchPair { top, bottom }, horizontal, t_ns)
@@ -388,12 +389,15 @@ priv fn stretch_pull_axis(mut e: ui.engine.Ephemera, id: ui.Id, delta: f32, span
         return false
     }
     let span_px = span * e.pixel_scale
+    if !is_pos_finite(span_px) { return false }
+    let raw_d = (if delta < 0.0 { -delta } else { delta }) / span
+    let step_d = if raw_d > 1.0 { 1.0 } else { raw_d }
     let p = stretch_pair_axis(e, id, horizontal)
     if delta < 0.0 {
-        let (top, _) = p.top.pull_distance((-delta) / span, span_px, t_ns)
+        let (top, _) = p.top.pull_distance(step_d, span_px, t_ns)
         stretch_set_axis(mut e, id, StretchPair { top, bottom: p.bottom }, horizontal, t_ns)
     } else {
-        let (bottom, _) = p.bottom.pull_distance(delta / span, span_px, t_ns)
+        let (bottom, _) = p.bottom.pull_distance(step_d, span_px, t_ns)
         stretch_set_axis(mut e, id, StretchPair { top: p.top, bottom }, horizontal, t_ns)
     }
 }
@@ -658,19 +662,25 @@ namespace ui
 /// `Overscroll.Stretch` container chain under `(x, y)`.
 /// When `pre_fling` is true (direct-touch release), first consumes `vy_px_s` to relax an opposing
 /// active stretch if the fling would not outrun it (`EdgeEffectCompat.absorbToRelaxIfNeeded`).
-/// Otherwise, if no scroll container under `(x, y)` has room left in `vy_px_s`'s direction,
-/// absorbs `vy_px_s` into the innermost scrollable `Overscroll.Stretch` container.
+/// Otherwise, checks only the anchored fling owner and its live mounted ancestors (returning false
+/// for dropped or unanchored momentum); if none has room left in `vy_px_s`'s direction, absorbs
+/// `vy_px_s` into the innermost scrollable `Overscroll.Stretch` container.
 /// Returns true when the fling was consumed and the host should stop or prevent momentum.
 pub fn Scene.absorb_fling<Msg>(mut w: Scene<Msg>, x: f32, y: f32, vy_px_s: f32, pre_fling: bool) -> bool {
     if !(w.motion.pref is .Full) || !std.f32.is_finite(vy_px_s) || std.f32.round(vy_px_s) == 0.0 {
         return false
     }
+    if !pre_fling && !fling_can_absorb(w) { return false }
     let edge_eps: f32 = 0.01
     let cursor = w.pointer_routes_len()
     let stretch_target: Option<ui.engine.ScrollRange> = .None
     let has_room = false
     loop {
         let .Some((s, idx)) = w.scroll_range_below(x, y, cursor) else { break () }
+        if !pre_fling && !fling_allows_scroll(w, s.key) {
+            cursor = idx
+            continue
+        }
         let id = ui.Id { bits: s.key }
         let can_stretch = s.overscroll is .Stretch && s.height > 0.0 && s.most > 0.0
         if pre_fling && can_stretch {
