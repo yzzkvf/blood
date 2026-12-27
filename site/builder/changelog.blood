@@ -133,6 +133,7 @@ priv fn cl_parse_release(tag: str, raw: str) -> Release {
         }
     }
     let has_mac = false
+    let has_mac_x64 = false
     let has_linux_x64 = false
     let has_linux_arm = false
     let has_windows = false
@@ -140,6 +141,7 @@ priv fn cl_parse_release(tag: str, raw: str) -> Release {
     for i in 0..assets.len() {
         let aname = assets[i].name.clone()
         if aname.contains("macos-arm64") { has_mac = true }
+        if aname.contains("macos-x86_64") { has_mac_x64 = true }
         if aname.contains("linux-x86_64") { has_linux_x64 = true }
         if aname.contains("linux-arm64") { has_linux_arm = true }
         if aname.contains("windows-x86_64") { has_windows = true }
@@ -147,6 +149,7 @@ priv fn cl_parse_release(tag: str, raw: str) -> Release {
     }
     let platforms: Vec<str> = []
     if has_mac { platforms.push("macOS arm64") }
+    if has_mac_x64 { platforms.push("macOS x86-64") }
     if has_linux_x64 { platforms.push("Linux x86-64") }
     if has_linux_arm { platforms.push("Linux arm64") }
     if has_windows { platforms.push("Windows x86-64") }
