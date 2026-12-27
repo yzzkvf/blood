@@ -200,7 +200,7 @@ Global flags: `--db`, `--store-branch` (not `test`), `--json`, `--color`, `--no-
 ); [ $? -eq 0 ] && export PATH="$HOME/.local/blood:$PATH" && "$HOME/.local/blood/blood" --version
 ```
 
-Intel macOS is cross-compile only. `blood guide` prints a minimal package, workflow and core laws.
+No Intel Mac release: `docs/intel-mac-bootstrap.md`. `blood guide` prints a package, workflow and core laws.
 
 ## Where to read next
 

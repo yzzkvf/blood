@@ -55,6 +55,7 @@ Set up Blood from https://github.com/anomalyco/blood and read its skill.
 | Platform | Needs |
 |---|---|
 | macOS 15+ on Apple Silicon | Xcode Command Line Tools |
+| macOS 15+ on Intel | No release yet, see the [Intel Mac guide](docs/intel-mac-bootstrap.md) |
 | Linux x86-64 | glibc 2.27+, Clang 16+, an Intel Haswell or AMD Zen CPU or newer |
 | Linux arm64 | glibc 2.27+, Clang 16+, an AWS Graviton2 or Raspberry Pi 5 CPU or newer |
 | Windows 10/11 x86-64 | Experimental, see the [Windows guide](docs/windows-bootstrap.md) |
