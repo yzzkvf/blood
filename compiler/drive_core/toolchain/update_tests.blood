@@ -155,7 +155,7 @@ priv fn upd_make_archive(src_root: str, archive_path: str, ver: str, archive_nam
 priv fn upd_manifest(ver: str, rollout_percent: u64, sha_linux: str, sha_linux_arm64: str, sha_mac: str, sha_win: str, notes: str) -> str {
     let rollout_field = if rollout_percent == 100u64 { "" } else { ",\"rollout_percent\":${rollout_percent}" }
     let notes_field = if notes == "" { "" } else { ",\"notes_url\":\"$notes\"" }
-    "{\"release\":{\"version\":\"$ver\"${rollout_field}${notes_field},\"targets\":{\"linux-arm64\":{\"sha256\":\"$sha_linux_arm64\"},\"linux-x64\":{\"sha256\":\"$sha_linux\"},\"macos-arm64\":{\"sha256\":\"$sha_mac\"},\"windows-x64\":{\"sha256\":\"$sha_win\"}}}}"
+    "{\"release\":{\"version\":\"$ver\"${rollout_field}${notes_field},\"targets\":{\"linux-arm64\":{\"sha256\":\"$sha_linux_arm64\"},\"linux-x64\":{\"sha256\":\"$sha_linux\"},\"macos-arm64\":{\"sha256\":\"$sha_mac\"},\"macos-x64\":{\"sha256\":\"$sha_mac\"},\"windows-x64\":{\"sha256\":\"$sha_win\"}}}}"
 }
 
 test "update_release_base_url accepts default, https, loopback http, and rejects unsafe URLs" {
@@ -215,7 +215,7 @@ test "update_target_key_for maps supported targets and rejects others" {
     assert update_target_key_for(std.os.Os.Linux, Option.Some(std.os.CpuArch.X86_64)) == Option<str>.Some("linux-x64")
     assert update_target_key_for(std.os.Os.Windows, Option.Some(std.os.CpuArch.X86_64)) == Option<str>.Some("windows-x64")
     assert update_target_key_for(std.os.Os.MacOs, Option.Some(std.os.CpuArch.Aarch64)) == Option<str>.Some("macos-arm64")
-    assert update_target_key_for(std.os.Os.MacOs, Option.Some(std.os.CpuArch.X86_64)) is Option.None
+    assert update_target_key_for(std.os.Os.MacOs, Option.Some(std.os.CpuArch.X86_64)) == Option<str>.Some("macos-x64")
     assert update_target_key_for(std.os.Os.Linux, Option.Some(std.os.CpuArch.Aarch64)) == Option<str>.Some("linux-arm64")
     assert update_target_key_for(std.os.Os.Windows, Option.Some(std.os.CpuArch.Aarch64)) is Option.None
     assert update_target_key_for(std.os.Os.Linux, Option.None) is Option.None
@@ -968,7 +968,7 @@ test "toolchain_update_exec_with rejects SHA-256 mismatch and installs a verifie
         let dummy_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         let sha_linux: str = if host_key == "linux-x64" { sha.clone() } else { dummy_a.clone() }
         let sha_linux_arm64: str = if host_key == "linux-arm64" { sha.clone() } else { dummy_b.clone() }
-        let sha_mac: str = if host_key == "macos-arm64" { sha.clone() } else { dummy_b.clone() }
+        let sha_mac: str = if host_key.starts_with("macos-") { sha.clone() } else { dummy_b.clone() }
         let sha_win: str = if host_key == "windows-x64" { sha.clone() } else if host_key == "linux-x64" { dummy_a.clone() } else { dummy_b.clone() }
         let manifest = upd_manifest("0.1.2", 100u64, sha_linux, sha_linux_arm64, sha_mac, sha_win, "https://example.invalid/notes")
         let Option.Some(resolved_tc_root) = provide { std.sys.SystemFs } { (try std.sys.Fs.resolve(tc_root.clone())).ok() } else {

@@ -28,6 +28,7 @@ pub struct UpdateReleaseInfo {
 priv fn update_target_key_for(os: std.os.Os, cpu: Option<std.os.CpuArch>) -> Option<str> {
     match (os, cpu) {
         (.MacOs, .Some(.Aarch64)) => Option<str>.Some("macos-arm64"),
+        (.MacOs, .Some(.X86_64)) => Option<str>.Some("macos-x64"),
         (.Linux, .Some(.X86_64)) => Option<str>.Some("linux-x64"),
         (.Linux, .Some(.Aarch64)) => Option<str>.Some("linux-arm64"),
         (.Windows, .Some(.X86_64)) => Option<str>.Some("windows-x64"),

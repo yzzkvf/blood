@@ -66,8 +66,8 @@ pub fn toolchain_release_repo() -> Result<str, str> needs { std.os.Libc } {
     Result.Ok(raw.clone())
 }
 
-/// Release-archive platform suffix for the physical host (`macos-arm64`, `linux-x86_64`, or
-/// `linux-arm64`).
+/// Release-archive platform suffix for the physical host (`macos-arm64`, `macos-x86_64`,
+/// `linux-x86_64`, or `linux-arm64`).
 /// Ignores `BLOOD_NATIVE_TARGET` cross-compilation overrides. Windows archives carry binary
 /// `.blood-proof-mtimes` metadata restored by `tools/install/install.ps1`, so Windows returns an explicit
 /// error pointing there rather than extracting without proof timestamps.
@@ -80,6 +80,7 @@ pub fn toolchain_host_platform() -> Result<str, str> {
 priv fn toolchain_host_platform_for(os: std.os.Os, cpu: Option<std.os.CpuArch>) -> Result<str, str> {
     match (os, cpu) {
         (.MacOs, .Some(.Aarch64)) => Result.Ok("macos-arm64")
+        (.MacOs, .Some(.X86_64)) => Result.Ok("macos-x86_64")
         (.Linux, .Some(.X86_64)) => Result.Ok("linux-x86_64")
         (.Linux, .Some(.Aarch64)) => Result.Ok("linux-arm64")
         (.Windows, _) => Result.Err("automatic install is not yet supported on Windows; use tools/install/install.ps1 with -InstallRoot to preserve .blood-proof-mtimes")

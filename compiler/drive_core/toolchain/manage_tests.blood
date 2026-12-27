@@ -3227,7 +3227,7 @@ test "POSIX sibling roots keep literal trailing backslashes distinct across tool
     }
 }
 
-test "toolchain_host_platform_for maps supported hosts including linux-arm64 and rejects others" {
+test "toolchain_host_platform_for maps supported hosts including linux-arm64 and macos-x86_64, and rejects others" {
     assert toolchain_host_platform_for(std.os.Os.MacOs, Option.Some(std.os.CpuArch.Aarch64)) == Result.Ok("macos-arm64")
     assert toolchain_host_platform_for(std.os.Os.Linux, Option.Some(std.os.CpuArch.X86_64)) == Result.Ok("linux-x86_64")
     assert toolchain_host_platform_for(std.os.Os.Linux, Option.Some(std.os.CpuArch.Aarch64)) == Result.Ok("linux-arm64")
@@ -3245,11 +3245,8 @@ test "toolchain_host_platform_for maps supported hosts including linux-arm64 and
     }
     assert win_arm64.contains("install.ps1")
 
-    let Result.Err(mac_intel) = toolchain_host_platform_for(std.os.Os.MacOs, Option.Some(std.os.CpuArch.X86_64)) else {
-        assert false
-        return
-    }
-    assert mac_intel.contains("no prebuilt")
+    assert toolchain_host_platform_for(std.os.Os.MacOs, Option.Some(std.os.CpuArch.X86_64)) == Result.Ok("macos-x86_64")
+    assert toolchain_archive_name("0.1.0", "macos-x86_64") == "blood-0.1.0-macos-x86_64.tar.gz"
 
     let Result.Err(win_none) = toolchain_host_platform_for(std.os.Os.Windows, Option.None) else {
         assert false
