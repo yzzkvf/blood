@@ -775,6 +775,7 @@ main() {
       say ""
       say "Add Blood to your PATH:"
       say "  export PATH=\"$root/bin:\$PATH\""
+      say "To persist across new terminals, add that line to ~/.bashrc (Bash) or ~/.zshrc (Zsh)."
       ;;
   esac
 }

@@ -162,8 +162,9 @@ runs:
         case "$platform" in
           "Darwin arm64") host="macos-arm64" ;;
           "Linux x86_64") host="linux-x86_64" ;;
+          "Linux aarch64") host="linux-arm64" ;;
           *)
-            echo "::error::setup-blood currently supports macOS arm64 and Linux x86_64 (got '$platform')"
+            echo "::error::setup-blood currently supports macOS arm64, Linux x86_64, and Linux arm64 (got '$platform')"
             exit 1
             ;;
         esac
