@@ -538,38 +538,39 @@ test "load_verified_std_archive_at rejects mismatched index key and target" {
     }
 }
 
-test "std_archive packing refuses aarch64-apple-darwin on non-macOS hosts" {
+test "std_archive packing refuses macOS targets on non-macOS hosts" {
     provide { std.os.Libc } {
         if std.os.macos() || std.os.windows() { return }
-        let tmp = sat_temp_dir("sa-macos-host")?
-        defer { std.os.remove_all(tmp) ?? () }
+        for (target, triple) in [(compiler.LlvmTarget.Aarch64MacOs, "aarch64-apple-darwin"), (compiler.LlvmTarget.X86_64MacOs, "x86_64-apple-darwin")] {
+            let tmp = sat_temp_dir("sa-macos-host")?
+            defer { std.os.remove_all(tmp) ?? () }
 
-        let stage_dir = "$tmp/stage"
-        let out_dir = "$tmp/out"
-        std.os.mkdir(stage_dir, 448)?
-        let triple = "aarch64-apple-darwin"
+            let stage_dir = "$tmp/stage"
+            let out_dir = "$tmp/out"
+            std.os.mkdir(stage_dir, 448)?
 
-        let pack_result = try std_archive_pack_a(.Aarch64MacOs, triple, "/no-such-cc", stage_dir, ["fn_00.o"])
-        let .Err(.BodyGap { item: pack_item, reason: pack_reason }) = pack_result else { assert false; return }
-        assert pack_item == "std-archive"
-        assert pack_reason.contains("macOS host")
-        assert !std.os.exists("$stage_dir/members.rsp")?
+            let pack_result = try std_archive_pack_a(target, triple, "/no-such-cc", stage_dir, ["fn_00.o"])
+            let .Err(.BodyGap { item: pack_item, reason: pack_reason }) = pack_result else { assert false; return }
+            assert pack_item == "std-archive"
+            assert pack_reason.contains("macOS host")
+            assert !std.os.exists("$stage_dir/members.rsp")?
 
-        let prepared = StdArchivePrepared {
-            target_triple: triple,
-            target: .Aarch64MacOs,
-            purpose: .Dev,
-            emitter: sat_emitter(206, "")?,
-            shared_rt: sat_hash(207),
-            units: [],
-            members: [],
-            modules: [],
+            let prepared = StdArchivePrepared {
+                target_triple: triple.clone(),
+                target,
+                purpose: .Dev,
+                emitter: sat_emitter(206, "")?,
+                shared_rt: sat_hash(207),
+                units: [],
+                members: [],
+                modules: [],
+            }
+            let build_result = try build_prepared_std_archive_at(prepared, sat_row_key("macos-host"), out_dir, .Dev, .O0, "/no-such-cc")
+            let .Err(.BodyGap { item: build_item, reason: build_reason }) = build_result else { assert false; return }
+            assert build_item == "std-archive"
+            assert build_reason.contains("macOS host")
+            assert !std.os.exists(out_dir)?
         }
-        let build_result = try build_prepared_std_archive_at(prepared, sat_row_key("macos-host"), out_dir, .Dev, .O0, "/no-such-cc")
-        let .Err(.BodyGap { item: build_item, reason: build_reason }) = build_result else { assert false; return }
-        assert build_item == "std-archive"
-        assert build_reason.contains("macOS host")
-        assert !std.os.exists(out_dir)?
     }
 }
 
@@ -889,7 +890,7 @@ test "std archive builds deterministic bytes and links weak_odr const/blame over
     }
 
     let link_cmd = std.sys.command(cc_path)
-    if target is compiler.LlvmTarget.Aarch64MacOs {
+    if target is compiler.LlvmTarget.Aarch64MacOs | compiler.LlvmTarget.X86_64MacOs {
         std.sys.arg(mut link_cmd, "-Wl,-dead_strip")
     } else {
         std.sys.arg(mut link_cmd, "-Wl,--gc-sections")

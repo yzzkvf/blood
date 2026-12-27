@@ -144,11 +144,12 @@ priv struct StdArchiveStatStamp {
     priv size: u64
 }
 
-/// Targets supported for sealed `std` static archives (Linux x86_64/aarch64 and macOS arm64).
+/// Targets supported for sealed `std` static archives (Linux and macOS, x86_64 and arm64).
 pub fn std_archive_supported_target(target: compiler.LlvmTarget) -> bool {
     target is compiler.LlvmTarget.X86_64Linux
         | compiler.LlvmTarget.Aarch64Linux
         | compiler.LlvmTarget.Aarch64MacOs
+        | compiler.LlvmTarget.X86_64MacOs
 }
 
 /// Canonical digest-bound archive filename (`libblood_std-<64-hex>.a`).

@@ -146,7 +146,7 @@ priv fn std_archive_check_pack_host(target: compiler.LlvmTarget, triple: str) fa
     if std.os.windows() || !std_archive_supported_target(target) {
         fail .InvalidTarget(triple.clone())
     }
-    if target is .Aarch64MacOs && !std.os.macos() {
+    if (target is .Aarch64MacOs | .X86_64MacOs) && !std.os.macos() {
         fail .BodyGap { item: "std-archive", reason: "packing $triple requires a macOS host (Apple libtool)" }
     }
 }
@@ -193,7 +193,7 @@ priv fn std_archive_pack_a(
             std.sys.arg(mut c, "@../$rsp_name")
             c
         }
-        compiler.LlvmTarget.Aarch64MacOs => {
+        compiler.LlvmTarget.Aarch64MacOs | compiler.LlvmTarget.X86_64MacOs => {
             let libtool_prog = blood.drive_core.apple_xcrun_find("libtool", "/usr/bin/libtool")
             let c = std.sys.command(libtool_prog)
             c.cwd = members_dir
