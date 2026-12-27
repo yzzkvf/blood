@@ -2587,7 +2587,7 @@ test "blood update --check exit 1 stays a stdout non-error answer and logs no up
 
         let h1 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         let h2 = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
-        let manifest = "{\"release\":{\"version\":\"99.0.0\",\"rollout_percent\":100,\"targets\":{\"linux-x64\":{\"sha256\":\"${h1}\"},\"macos-arm64\":{\"sha256\":\"${h2}\"},\"windows-x64\":{\"sha256\":\"${h2}\"}}}}"
+        let manifest = "{\"release\":{\"version\":\"99.0.0\",\"rollout_percent\":100,\"targets\":{\"linux-x64\":{\"sha256\":\"${h1}\"},\"macos-arm64\":{\"sha256\":\"${h2}\"},\"macos-x64\":{\"sha256\":\"${h2}\"},\"windows-x64\":{\"sha256\":\"${h2}\"}}}}"
         let manifest_path = "$dir/manifest.json"
         cliu_write(manifest_path.clone(), manifest)?
 
