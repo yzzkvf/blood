@@ -21,6 +21,7 @@ TMPDIR=$tmp; export TMPDIR
 host_platform=$(uname -sm)
 case "$host_platform" in
   "Darwin arm64") host=macos-arm64 ;;
+  "Darwin x86_64") host=macos-x86_64 ;;
   "Linux x86_64") host=linux-x86_64 ;;
   "Linux aarch64") host=linux-arm64 ;;
   *) echo "skip: unsupported host $host_platform"; exit 0 ;;
@@ -659,7 +660,7 @@ printf '%s\n' "$err30c" | grep -q "exists and is not a directory" || { echo "FAI
 # 31. macOS with GNU-style mv on PATH (accepts -Tf, rejects -h) installs and upgrades atomically
 mkdir -p "$tmp/bin31" "$tmp/mac-fixture"
 acl31=""
-if [ "$host" = macos-arm64 ]; then
+if [ "$host" = macos-arm64 ] || [ "$host" = macos-x86_64 ]; then
   mkdir -p "$tmp/r31/bin" "$tmp/r31/toolchains"
   chmod +a 'everyone allow list,add_file,search,add_subdirectory,delete_child,file_inherit,directory_inherit,only_inherit' "$tmp/r31" "$tmp/r31/bin"
   acl31="$tmp/swap31-acl.log"
@@ -930,7 +931,7 @@ printf 'k2\n' > "$tmp/replacement35/std-store/sysroot.k2"
 replacement35="$tmp/replacement35.tar.gz"
 tar -czf "$replacement35" -C "$tmp/replacement35" blood std-store
 real_tar35=$(command -v tar)
-if [ "$host" = macos-arm64 ]; then
+if [ "$host" = macos-arm64 ] || [ "$host" = macos-x86_64 ]; then
   chmod +a 'everyone allow list,add_file,search,add_subdirectory,delete_child,file_inherit,directory_inherit,only_inherit' "$tmp/tmp35"
   cat > "$tmp/bin35/tar" <<'TAR35'
 #!/bin/sh
@@ -963,7 +964,7 @@ r35_dir="$tmp/r35/toolchains/v0.0.99"
 [ "$("$r35_dir/blood" --version)" = "blood 0.0.99" ] || { echo "FAIL: installed replacement archive after verifying original" >&2; exit 1; }
 [ "$(cat "$r35_dir/.archive-sha256")" = "$sha99" ] || { echo "FAIL: receipt did not match the verified archive" >&2; exit 1; }
 [ -z "$(ls -A "$tmp/tmp35")" ] || { echo "FAIL: left temporary files after archive swap" >&2; exit 1; }
-if [ "$host" = macos-arm64 ]; then
+if [ "$host" = macos-arm64 ] || [ "$host" = macos-x86_64 ]; then
   [ -s "$tmp/acl35.log" ] || { echo "FAIL: did not inspect temporary archive permissions" >&2; exit 1; }
   if grep -Eq '^[[:space:]]*[0-9]+:' "$tmp/acl35.log"; then
     echo "FAIL: temporary archive or derived tar files inherited ACLs" >&2; exit 1
@@ -975,7 +976,7 @@ fi
 mkdir -p "$tmp/bin36" "$tmp/tmp36"
 chmod 1777 "$tmp/tmp36"
 acl36=""
-if [ "$host" = macos-arm64 ]; then
+if [ "$host" = macos-arm64 ] || [ "$host" = macos-x86_64 ]; then
   acl36="$tmp/acl36.log"
   chmod +a 'everyone allow list,add_file,search,add_subdirectory,delete_child,file_inherit,directory_inherit,only_inherit' "$tmp/tmp36"
 fi
@@ -1148,7 +1149,7 @@ printf 'k2\n' > "$tmp/p40/std-store/sysroot.k2"
 arch40="$tmp/blood-0.0.90-$host.tar.gz"
 tar -czf "$arch40" -C "$tmp/p40" .
 printf '%s  blood-0.0.90-%s.tar.gz\n' "$(sha_of "$arch40")" "$host" > "$tmp/SUMS40.txt"
-if [ "$host" = macos-arm64 ]; then
+if [ "$host" = macos-arm64 ] || [ "$host" = macos-x86_64 ]; then
   chmod +a 'everyone allow list,add_file,search,add_subdirectory,delete_child,file_inherit,directory_inherit,only_inherit' "$tmp/r40/toolchains"
 fi
 cat > "$tmp/bin40/tar" <<'TAR40'
@@ -1161,7 +1162,7 @@ case "$1" in
     [ -n "$stage" ] && [ -n "$(find -P "$stage" -prune -perm 0700 -print)" ] || {
       echo "FAIL: tar left the executable exposed through the stage directory" >&2; exit 1
     }
-    if [ "$TEST_HOST" = macos-arm64 ]; then
+    if [ "$TEST_HOST" = macos-arm64 ] || [ "$TEST_HOST" = macos-x86_64 ]; then
       ls -lde "$stage" > "$TEST_STAGE_ACLS"
       if grep -Eq '^[[:space:]]*[0-9]+:' "$TEST_STAGE_ACLS"; then
         echo "FAIL: stage directory inherited ACLs" >&2; exit 1
@@ -1183,7 +1184,7 @@ printf '#!/bin/sh\necho HIJACKED_ENV >&2\nexit 99\n' > "$tmp/bin41/env"
 chmod +x "$tmp/bin41/env"
 cp "$tmp/bin41/env" "$tmp/cwd41/env"
 cp "$tmp/bin41/env" "$tmp/cwd41/rel41/env"
-if [ "$host" = macos-arm64 ]; then
+if [ "$host" = macos-arm64 ] || [ "$host" = macos-x86_64 ]; then
   cat > "$tmp/bin41/chmod" <<'CHMOD41'
 #!/bin/sh
 case "${1:-}" in
@@ -1294,7 +1295,7 @@ case "$tmp" in
     ;;
 esac
 
-if [ "$host" = macos-arm64 ] && [ -x /bin/ksh ]; then
+if { [ "$host" = macos-arm64 ] || [ "$host" = macos-x86_64 ]; } && [ -x /bin/ksh ]; then
   mkdir -p "$tmp/bin41-ksh"
   write_fake_curl "$tmp/bin41-ksh/curl" <<'CURL41'
 case "$out" in
